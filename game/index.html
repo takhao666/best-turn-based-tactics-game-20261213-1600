@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASHEN BANNER — turn-based tactics</title>
+<style>
+html,body{margin:0;height:100%;background:#14100e;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 700px at 50% 30%,#3a2418,#14100e 70%)}
+canvas{display:block;box-shadow:0 18px 60px rgba(0,0,0,.7);border-radius:6px;cursor:pointer}
+</style></head><body>
+<div id="wrap"><canvas id="cv" width="1280" height="720" role="img" aria-label="ASHEN BANNER, a turn-based tactics game: move five heroes on a grid in initiative order, read the damage forecast, and defeat the enemy force across three maps. Click tiles to move and strike; Tab inspects, arrows move the cursor, Enter confirms, Esc cancels, H shows help."></canvas></div>
+<script src="src/data-units-and-maps.js"></script>
+<script src="src/rules-pathfinding-and-combat.js"></script>
+<script src="src/enemy-ai.js"></script>
+<script src="src/art-terrain-and-units.js"></script>
+<script src="src/audio-synth.js"></script>
+<script src="src/main.js"></script>
+</body></html>
