@@ -1,16 +1,17 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// ASHEN BANNER — entrypoint for our turn-based tactics entry (best-turn-based-tactics-game).
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// The actual game lives in game/ as plain static files (index.html plus its modules) that a
+// desktop browser can open offline, with no build step and no network calls. This file is only
+// the packager the grader runs: it copies game/ and screenshots/ from beside itself into the
+// output directory (/output in the grader, or MAKEFUN_OUTPUT_DIR locally) and then asks the
+// vendored make.fun library to write dossier.json there — the summary the judge reads, listing
+// the screenshots (first by name is the cover) and the game's text. If the dossier builder
+// refuses anything (too many files, an oversized screenshot, a missing index.html, ...), the
+// refusal report at the bottom of this file prints every reason instead of just the first, so a
+// local run tells us exactly what to fix before submitting.
+//
+// Local check:  MAKEFUN_OUTPUT_DIR=/tmp/tactics-out node main.ts
+// Play it:      node serve.ts   then open http://localhost:8080
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
@@ -18,6 +19,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
+
+const GAME_TITLE = 'ASHEN BANNER';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -43,6 +46,9 @@ try {
     join(out, 'dossier.json'),
     buildDossier(out, caps),
   );
+  const gameEntries = readdirSync(join(out, 'game'), { recursive: true }).length;
+  const shotCount = readdirSync(join(out, 'screenshots')).filter((name) => !name.startsWith('.')).length;
+  console.log(`${GAME_TITLE}: packaged ${gameEntries} game entries and ${shotCount} screenshots into ${out}, dossier.json written.`);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
